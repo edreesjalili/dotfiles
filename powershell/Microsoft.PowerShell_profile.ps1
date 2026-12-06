@@ -1,4 +1,4 @@
-# PowerShell 7 Aesthetic Profile (Catppuccin Mocha + Oh My Posh + Fastfetch)
+﻿# PowerShell 7 Aesthetic Profile (Catppuccin Mocha + Oh My Posh + Fastfetch)
 
 # 1. Startup Banner (only in interactive terminal sessions)
 if (-not [Console]::IsOutputRedirected -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
@@ -56,6 +56,10 @@ if (-not [Console]::IsOutputRedirected -and (Get-Module -ListAvailable -Name PSR
 
 # 5. fzf + PSFzf (Catppuccin Mocha, transparent bg for acrylic)
 $env:FZF_DEFAULT_OPTS = "--color=bg+:#313244,spinner:#f5e0dc,hl:#f38ba8,fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc,marker:#f5e0dc,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 --height 40% --layout=reverse --border=rounded"
+if (Get-Command fd -ErrorAction SilentlyContinue) {
+    $env:FZF_DEFAULT_COMMAND = 'fd --type f --strip-cwd-prefix --hidden --follow --exclude .git'
+    $env:FZF_CTRL_T_COMMAND = $env:FZF_DEFAULT_COMMAND
+}
 if (-not [Console]::IsOutputRedirected -and (Get-Module -ListAvailable -Name PSFzf) -and (Get-Command fzf -ErrorAction SilentlyContinue)) {
     Import-Module PSFzf
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
@@ -130,6 +134,106 @@ if (-not [Console]::IsOutputRedirected -and $env:WT_SESSION) {
     Sync-WindowsTerminalBackground
 }
 
-# 9. Handy Quality-of-Life Helpers
+# 9. Yazi File Manager Wrapper (y — cd into last directory on exit)
+if (Get-Command yazi -ErrorAction SilentlyContinue) {
+    function y {
+        $tmp = [System.IO.Path]::GetTempFileName()
+        try {
+            yazi @args --cwd-file="$tmp"
+            $cwd = Get-Content -Path $tmp -Encoding UTF8 -ErrorAction SilentlyContinue
+            if (-not [String]::IsNullOrEmpty($cwd) -and $cwd -ne $PWD.Path) {
+                Set-Location -LiteralPath ([System.IO.Path]::GetFullPath($cwd))
+            }
+        } finally {
+            Remove-Item -Path $tmp -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+# 10. Spotify CLI Helper (sp — WinRT SMTC via Windows PowerShell 5.1)
+Remove-Alias -Name sp -Force -ErrorAction SilentlyContinue
+function sp {
+    param(
+        [ValidateSet('status', 'play', 'pause', 'toggle', 'next', 'prev', 'tui', 'help')]
+        [string]$Action = 'status'
+    )
+
+    if ($Action -eq 'help') {
+        Write-Host "Usage: sp [status|play|pause|toggle|next|prev|tui|help]" -ForegroundColor Cyan
+        return
+    }
+    if ($Action -eq 'tui') {
+        if (Get-Command spotify_player -ErrorAction SilentlyContinue) {
+            spotify_player
+        } else {
+            Write-Warning "spotify_player is not on PATH."
+        }
+        return
+    }
+
+    $ps51Script = @"
+`$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime] | Out-Null
+[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime] | Out-Null
+`$asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+    `$_.Name -eq 'AsTask' -and `$_.GetParameters().Count -eq 1 -and `$_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation``1'
+})[0]
+function Await(`$op, `$type) {
+    `$t = `$asTaskGeneric.MakeGenericMethod(`$type).Invoke(`$null, @(`$op))
+    `$t.Wait(-1) | Out-Null
+    return `$t.Result
+}
+`$mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+`$sessions = `$mgr.GetSessions()
+`$sess = `$sessions | Where-Object { `$_.SourceAppUserModelId -match 'Spotify' } | Select-Object -First 1
+if (-not `$sess) { `$sess = `$mgr.GetCurrentSession() }
+if (-not `$sess) {
+    @{ found = `$false } | ConvertTo-Json -Compress
+    exit 0
+}
+switch ('$Action') {
+    'play'   { Await (`$sess.TryPlayAsync()) ([bool]) | Out-Null }
+    'pause'  { Await (`$sess.TryPauseAsync()) ([bool]) | Out-Null }
+    'toggle' { Await (`$sess.TryTogglePlayPauseAsync()) ([bool]) | Out-Null }
+    'next'   { Await (`$sess.TrySkipNextAsync()) ([bool]) | Out-Null; Start-Sleep -Milliseconds 150 }
+    'prev'   { Await (`$sess.TrySkipPreviousAsync()) ([bool]) | Out-Null; Start-Sleep -Milliseconds 150 }
+}
+`$pb = `$sess.GetPlaybackInfo()
+`$props = Await (`$sess.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+@{
+    found  = `$true
+    app    = `$sess.SourceAppUserModelId
+    status = `$pb.PlaybackStatus.ToString()
+    title  = `$props.Title
+    artist = `$props.Artist
+    album  = `$props.AlbumTitle
+} | ConvertTo-Json -Compress
+"@
+
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ps51Script))
+    $json = powershell.exe -NoProfile -NonInteractive -EncodedCommand $encoded 2>$null
+    if (-not $json) {
+        Write-Warning "Failed to query Windows media session."
+        return
+    }
+    $info = $json | ConvertFrom-Json
+    if (-not $info.found) {
+        Write-Host "No active media session (is Spotify running?)" -ForegroundColor DarkGray
+        return
+    }
+
+    $e = [char]27
+    $icon = if ($info.status -eq 'Playing') { "$e[38;2;166;227;161m▶" } else { "$e[38;2;250;179;135m⏸" }
+    $titleCol = "$e[1;38;2;137;180;250m$($info.title)$e[0m"
+    $artistCol = if ($info.artist) { " $e[38;2;203;166;247m• $($info.artist)$e[0m" } else { "" }
+    $albumCol = if ($info.album) { " $e[38;2;166;173;200m($($info.album))$e[0m" } else { "" }
+    Write-Host "$icon$e[0m $titleCol$artistCol$albumCol"
+}
+
+# 11. Handy Quality-of-Life Helpers
 function reload { . $PROFILE }
 Set-Alias -Name which -Value Get-Command -Option AllScope
+if (Get-Command lazygit -ErrorAction SilentlyContinue) {
+    Set-Alias -Name lg -Value lazygit -Option AllScope
+}

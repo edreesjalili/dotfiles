@@ -1,0 +1,182 @@
+/* Cozy Catppuccin Mocha Theme for YASB v2.0.9 */
+
+:root {
+    --ctp-base: rgba(30, 30, 46, 0.78);
+    --ctp-mantle: rgba(24, 24, 37, 0.90);
+    --ctp-surface0: rgba(49, 50, 68, 0.72);
+    --ctp-surface1: rgba(69, 71, 90, 0.80);
+    --ctp-text: #cdd6f4;
+    --ctp-subtext0: #a6adc8;
+    --ctp-overlay0: #6c7086;
+    --ctp-mauve: #cba6f7;
+    --ctp-blue: #89b4fa;
+    --ctp-green: #a6e3a1;
+    --ctp-yellow: #f9e2af;
+    --ctp-peach: #fab387;
+    --ctp-red: #f38ba8;
+    --icons-font: "Segoe Fluent Icons";
+    --ui-font: "JetBrainsMono NF", "JetBrainsMono Nerd Font", "Segoe UI Variable";
+}
+
+* {
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--ui-font);
+    color: var(--ctp-text);
+}
+
+.yasb-bar {
+    background-color: var(--ctp-base);
+    border-bottom: 1px solid rgba(203, 166, 247, 0.16);
+    padding: 0 10px;
+}
+
+.widget {
+    padding: 0 6px;
+    margin: 3px 2px;
+    border-radius: 8px;
+    background-color: var(--ctp-surface0);
+    border: 1px solid rgba(205, 214, 244, 0.06);
+}
+
+.widget .label {
+    padding: 2px 6px;
+}
+
+/* Active Window */
+.active-window-widget {
+    background-color: transparent;
+    border: none;
+}
+
+.active-window-widget .label {
+    color: var(--ctp-subtext0);
+    font-weight: 600;
+}
+
+/* Spotify / Media Pill */
+.media-widget {
+    background-color: rgba(49, 50, 68, 0.82);
+    border: 1px solid rgba(166, 227, 161, 0.28);
+    padding: 0 8px;
+}
+
+.media-widget .label {
+    color: var(--ctp-green);
+    font-weight: 600;
+}
+
+.media-widget .btn {
+    color: var(--ctp-text);
+    font-family: var(--icons-font);
+    padding: 0 4px;
+    margin: 0 1px;
+    border-radius: 4px;
+}
+
+.media-widget .btn:hover {
+    color: var(--ctp-mauve);
+    background-color: rgba(203, 166, 247, 0.15);
+}
+
+/* Clock */
+.clock-widget {
+    background-color: rgba(49, 50, 68, 0.85);
+    border: 1px solid rgba(203, 166, 247, 0.30);
+}
+
+.clock-widget .label {
+    color: var(--ctp-mauve);
+    font-weight: 700;
+}
+
+/* CPU & Memory */
+.cpu-widget .label {
+    color: var(--ctp-blue);
+}
+
+.cpu-widget .label span {
+    color: var(--ctp-blue);
+    margin-right: 3px;
+}
+
+.memory-widget .label {
+    color: var(--ctp-yellow);
+}
+
+.memory-widget .label span {
+    color: var(--ctp-yellow);
+    margin-right: 3px;
+}
+
+/* Volume */
+.volume-widget .label span {
+    font-family: var(--icons-font);
+    color: var(--ctp-peach);
+    margin-right: 3px;
+}
+
+/* Notifications */
+.notifications-widget .label span {
+    font-family: var(--icons-font);
+    color: var(--ctp-mauve);
+    margin-right: 3px;
+}
+
+/* Power Menu */
+.power-menu-widget .label span {
+    font-family: var(--icons-font);
+    color: var(--ctp-red);
+}
+
+.power-menu-widget:hover {
+    background-color: rgba(243, 139, 168, 0.18);
+    border-color: rgba(243, 139, 168, 0.35);
+}
+
+/* Popups & Menus */
+.tooltip {
+    background-color: var(--ctp-mantle);
+    border: 1px solid var(--ctp-surface1);
+    border-radius: 6px;
+    color: var(--ctp-text);
+    padding: 5px 10px;
+}
+
+.media-menu,
+.calendar,
+.audio-menu,
+.power-menu-popup,
+.cpu-menu,
+.memory-menu {
+    background-color: var(--ctp-mantle);
+    border: 1px solid rgba(203, 166, 247, 0.25);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.media-menu .title {
+    color: var(--ctp-blue);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.media-menu .artist {
+    color: var(--ctp-mauve);
+}
+
+.media-menu .source {
+    color: var(--ctp-green);
+}
+
+.power-menu-popup .button {
+    background-color: var(--ctp-surface0);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 4px;
+}
+
+.power-menu-popup .button:hover {
+    background-color: var(--ctp-surface1);
+    border: 1px solid var(--ctp-mauve);
+}
