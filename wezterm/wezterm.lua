@@ -1,25 +1,37 @@
 ﻿local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
+local is_mac = wezterm.target_triple:find('darwin') ~= nil
 
 -- Shell & Startup
-config.default_prog = { 'pwsh.exe', '-NoLogo' }
+if not is_mac then
+  config.default_prog = { 'pwsh.exe', '-NoLogo' }
+end
 config.default_cwd = wezterm.home_dir
 config.max_fps = 60
 
 -- Typography & Palette
 config.color_scheme = 'Catppuccin Mocha'
-config.font = wezterm.font('JetBrainsMono NF')
-config.font_size = 10.0
+if is_mac then
+  config.font = wezterm.font_with_fallback({ 'JetBrainsMono Nerd Font', 'JetBrainsMono NF' })
+  config.font_size = 13.0
+else
+  config.font = wezterm.font('JetBrainsMono NF')
+  config.font_size = 10.0
+end
 config.line_height = 1.0
 config.default_cursor_style = 'SteadyBar'
 
--- Frosted Acrylic Title Bar + Windows 11 Backdrop
+-- Frosted Acrylic / Native Blur Title Bar
 config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
-config.integrated_title_button_style = 'Windows'
+config.integrated_title_button_style = is_mac and 'MacOsNative' or 'Windows'
 config.initial_cols = 130
 config.initial_rows = 30
 config.window_background_opacity = 0.75
-config.win32_system_backdrop = 'Acrylic'
+if is_mac then
+  config.macos_window_background_blur = 25
+else
+  config.win32_system_backdrop = 'Acrylic'
+end
 config.window_padding = {
   left = 20,
   right = 20,
@@ -206,8 +218,8 @@ config.show_new_tab_button_in_tab_bar = true
 config.tab_max_width = 28
 
 config.window_frame = {
-  font = wezterm.font({ family = 'Segoe UI', weight = 'DemiBold' }),
-  font_size = 9.5,
+  font = wezterm.font({ family = is_mac and 'SF Pro Text' or 'Segoe UI', weight = 'DemiBold' }),
+  font_size = is_mac and 12.0 or 9.5,
   active_titlebar_bg = 'none',
   inactive_titlebar_bg = 'none',
 }
@@ -226,18 +238,31 @@ wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
   local title = tab.active_pane.title
   local base = title:match('[^\\/]+$') or title
   if base:lower() == 'pwsh.exe' or base:lower() == 'powershell.exe' then
-    title = 'îšƒ PowerShell'
+    title = 'PowerShell'
+  elseif base == 'zsh' or base == '-zsh' then
+    title = 'zsh'
   end
   return ' ' .. title .. ' '
 end)
 
-config.keys = {
-  { key = 'd', mods = 'ALT|SHIFT', action = wezterm.action.SplitHorizontal { domain = 'CurrentPaneDomain' } },
-  { key = '-', mods = 'ALT|SHIFT', action = wezterm.action.SplitVertical { domain = 'CurrentPaneDomain' } },
-  { key = 'w', mods = 'CTRL|SHIFT', action = wezterm.action.CloseCurrentPane { confirm = false } },
-  { key = 't', mods = 'CTRL|SHIFT', action = wezterm.action.SpawnTab 'CurrentPaneDomain' },
-  { key = 'F11', mods = 'NONE', action = wezterm.action.ToggleFullScreen },
-  { key = 'b', mods = 'CTRL|SHIFT', action = wezterm.action_callback(function(window, pane) start_manual_morph(window) end) },
-}
+if is_mac then
+  config.keys = {
+    { key = 'd', mods = 'CMD|SHIFT', action = wezterm.action.SplitHorizontal { domain = 'CurrentPaneDomain' } },
+    { key = '-', mods = 'CMD|SHIFT', action = wezterm.action.SplitVertical { domain = 'CurrentPaneDomain' } },
+    { key = 'w', mods = 'CMD', action = wezterm.action.CloseCurrentPane { confirm = false } },
+    { key = 't', mods = 'CMD', action = wezterm.action.SpawnTab 'CurrentPaneDomain' },
+    { key = 'f', mods = 'CMD|CTRL', action = wezterm.action.ToggleFullScreen },
+    { key = 'b', mods = 'CMD|SHIFT', action = wezterm.action_callback(function(window, pane) start_manual_morph(window) end) },
+  }
+else
+  config.keys = {
+    { key = 'd', mods = 'ALT|SHIFT', action = wezterm.action.SplitHorizontal { domain = 'CurrentPaneDomain' } },
+    { key = '-', mods = 'ALT|SHIFT', action = wezterm.action.SplitVertical { domain = 'CurrentPaneDomain' } },
+    { key = 'w', mods = 'CTRL|SHIFT', action = wezterm.action.CloseCurrentPane { confirm = false } },
+    { key = 't', mods = 'CTRL|SHIFT', action = wezterm.action.SpawnTab 'CurrentPaneDomain' },
+    { key = 'F11', mods = 'NONE', action = wezterm.action.ToggleFullScreen },
+    { key = 'b', mods = 'CTRL|SHIFT', action = wezterm.action_callback(function(window, pane) start_manual_morph(window) end) },
+  }
+end
 
 return config

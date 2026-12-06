@@ -1,18 +1,20 @@
-# Cozy Catppuccin Mocha Windows Dotfiles
+# Cozy Catppuccin Mocha Dotfiles (Windows 11 + macOS)
 
-A cozy/lofi **Catppuccin Mocha** workstation setup for Windows 11 across **Windows Terminal**, **WezTerm**, **PowerShell 7**, **Spotify**, terminal TUIs, and desktop bars.
+A cozy/lofi **Catppuccin Mocha** workstation setup across **WezTerm** (cross-platform), **Windows Terminal**, **PowerShell 7 / Zsh**, **Spotify**, terminal TUIs, and desktop bars.
 
-> Looking for shortcuts and day-to-day workflows? See **[CHEATSHEET.md](CHEATSHEET.md)** for a full tips & keybindings reference.
+> Looking for shortcuts and day-to-day workflows?
+> - **Windows 11:** [CHEATSHEET.md](CHEATSHEET.md)
+> - **macOS:** [CHEATSHEET-macos.md](CHEATSHEET-macos.md)
 
 ## What's Included
 
 - **Windows Terminal** (`windows-terminal/settings.json`): Catppuccin Mocha color scheme & window theme, Acrylic blur, `JetBrainsMono NF` (`cellHeight: 1.25`), animated rainy-window lofi background (`cozy-mocha-bg.gif` / `cozy-mocha-impasto.gif`), and a warm-bloom HLSL shader (`assets/cozy-glow.hlsl`, toggleable with `Ctrl+Shift+F10`).
-- **WezTerm** (`wezterm/wezterm.lua`): Integrated slim top bar (`INTEGRATED_BUTTONS|RESIZE`) with Catppuccin Mocha pill tabs, Windows 11 Acrylic backdrop, 10-minute smooth morphing between lofi & impasto backgrounds (`Ctrl+Shift+B` / `bg-toggle`), and `JetBrainsMono NF`.
-- **PowerShell 7** (`powershell/Microsoft.PowerShell_profile.ps1`):
+- **WezTerm** (`wezterm/wezterm.lua`): Cross-platform (Windows Acrylic + macOS native blur), integrated slim top bar (`INTEGRATED_BUTTONS|RESIZE`) with Catppuccin Mocha pill tabs, 10-minute smooth morphing between lofi & impasto backgrounds (`Ctrl+Shift+B` / `Cmd+Shift+B` / `bg-toggle`), and `JetBrainsMono NF`.
+- **PowerShell 7** (`powershell/Microsoft.PowerShell_profile.ps1`) & **Zsh for macOS** (`zsh/.zshrc`):
   - **Oh My Posh** (`oh-my-posh/easy-term-mocha.omp.json`) — `easy-term` remapped to Catppuccin Mocha.
   - **Fastfetch** (`fastfetch/config.jsonc`) — rounded card with Nerd Font icons and Sixel / iTerm2 desk art (`assets/fastfetch-lofi.png`, `assets/fastfetch-lofi-wez.png`).
-  - **PSReadLine**, **Terminal-Icons**, **PSFzf** (`fd`-backed `Ctrl+T` / `Ctrl+R`), **zoxide** (`z`), **eza** (`ls`, `ll`, `lt`), **bat** (`bat/config` + `Catppuccin Mocha.tmTheme`).
-  - **`sp`** — WinRT media status & playback control for Spotify (`sp`, `sp play|pause|toggle|next|prev|tui`).
+  - **PSReadLine / Zsh plugins**, **Terminal-Icons**, **PSFzf / fzf** (`fd`-backed `Ctrl+T` / `Ctrl+R`), **zoxide** (`z`), **eza** (`ls`, `ll`, `lt`), **bat** (`bat/config` + `Catppuccin Mocha.tmTheme`).
+  - **`sp`** — Native `spotify` status & playback control (WinRT SMTC on Windows, `osascript` on macOS: `sp`, `sp play|pause|toggle|next|prev|tui`).
   - **`y`** — Yazi wrapper that `cd`s into the selected folder on exit.
   - **`lg`** — Alias for `lazygit`.
 - **Spotify Integration**:
@@ -30,6 +32,8 @@ A cozy/lofi **Catppuccin Mocha** workstation setup for Windows 11 across **Windo
 
 ## Restore
 
+### Windows 11
+
 Restore configs and assets only (backs up existing files to `*.bak`):
 
 ```powershell
@@ -43,6 +47,22 @@ Install all required packages, Nerd Font, PowerShell modules, and restore config
 ```
 
 > Note: `spotify_player` (`v0.25.2`) portable zip and `Spicetify` Catppuccin theme can be installed separately; `AmN.yasb` MSI requires a standard UAC prompt.
+
+### macOS (Homebrew)
+
+Restore configs and assets only (backs up existing files to `*.bak`):
+
+```zsh
+chmod +x install-macos.sh
+./install-macos.sh
+```
+
+Install all Homebrew packages, WezTerm, Nerd Font, Zsh plugins, and restore configs:
+
+```zsh
+chmod +x install-macos.sh
+./install-macos.sh --install-packages
+```
 
 ## Keybindings & Commands
 
