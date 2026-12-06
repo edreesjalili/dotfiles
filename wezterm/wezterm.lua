@@ -13,9 +13,8 @@ config.font_size = 10.0
 config.line_height = 1.0
 config.default_cursor_style = 'SteadyBar'
 
--- Integrated Top Bar + Windows 11 Acrylic Backdrop
-config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
-config.integrated_title_button_style = 'Windows'
+-- Native Title Bar + Windows 11 Acrylic Backdrop
+config.window_decorations = 'TITLE | RESIZE'
 config.initial_cols = 130
 config.initial_rows = 30
 config.window_background_opacity = 0.75
@@ -48,9 +47,9 @@ config.background = {
   },
 }
 
--- Minimal Integrated Top Bar with Rounded Pill Tabs
+-- Minimal Rounded Pill Tab Bar (auto-hides on 1 tab)
 config.use_fancy_tab_bar = false
-config.hide_tab_bar_if_only_one_tab = false
+config.hide_tab_bar_if_only_one_tab = true
 config.tab_bar_at_bottom = false
 config.show_new_tab_button_in_tab_bar = false
 config.tab_max_width = 28
@@ -58,39 +57,6 @@ config.colors = {
   tab_bar = {
     background = '#181825',
   },
-}
-
-config.tab_bar_style = {
-  window_hide = wezterm.format({
-    { Background = { Color = '#181825' } },
-    { Foreground = { Color = '#a6adc8' } },
-    { Text = ' ─ ' },
-  }),
-  window_hide_hover = wezterm.format({
-    { Background = { Color = '#313244' } },
-    { Foreground = { Color = '#cdd6f4' } },
-    { Text = ' ─ ' },
-  }),
-  window_maximize = wezterm.format({
-    { Background = { Color = '#181825' } },
-    { Foreground = { Color = '#a6adc8' } },
-    { Text = ' □ ' },
-  }),
-  window_maximize_hover = wezterm.format({
-    { Background = { Color = '#313244' } },
-    { Foreground = { Color = '#cdd6f4' } },
-    { Text = ' □ ' },
-  }),
-  window_close = wezterm.format({
-    { Background = { Color = '#181825' } },
-    { Foreground = { Color = '#a6adc8' } },
-    { Text = ' × ' },
-  }),
-  window_close_hover = wezterm.format({
-    { Background = { Color = '#f38ba8' } },
-    { Foreground = { Color = '#11111b' } },
-    { Text = ' × ' },
-  }),
 }
 
 local SOLID_LEFT_ROUND = utf8.char(0xe0b6)
