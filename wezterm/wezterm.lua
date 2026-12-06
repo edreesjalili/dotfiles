@@ -86,17 +86,22 @@ local function scheduled_blend(now, offset)
   end
 end
 
-wezterm.GLOBAL.bg_win_state = wezterm.GLOBAL.bg_win_state or {}
 local MORPH_GEN = (wezterm.GLOBAL.bg_morph_gen or 0) + 1
 wezterm.GLOBAL.bg_morph_gen = MORPH_GEN
 
-local function get_state(win_id)
-  local key = tostring(win_id)
-  local store = wezterm.GLOBAL.bg_win_state
-  if not store[key] then
-    store[key] = { phase_offset = 0, last_q = -1 }
+local function read_state(win_id)
+  local store = wezterm.GLOBAL.bg_win_state or {}
+  local s = store[tostring(win_id)]
+  if not s then
+    return { phase_offset = 0, last_q = -1 }
   end
-  return store[key]
+  return s
+end
+
+local function write_state(win_id, state)
+  local store = wezterm.GLOBAL.bg_win_state or {}
+  store[tostring(win_id)] = state
+  wezterm.GLOBAL.bg_win_state = store
 end
 
 local function apply_blend(window, state, blend)
@@ -113,7 +118,7 @@ end
 config.background = build_background(scheduled_blend(os.time(), 0))
 
 local function update_window(window, win_id, now)
-  local state = get_state(win_id)
+  local state = read_state(win_id)
   local blend
   local delay = 1.0
 
@@ -142,14 +147,13 @@ local function update_window(window, win_id, now)
   end
 
   apply_blend(window, state, blend)
+  write_state(win_id, state)
   return delay
 end
 
-local tick_serial = 0
-
 local function global_tick(serial)
   if wezterm.GLOBAL.bg_morph_gen ~= MORPH_GEN then return end
-  if serial ~= nil and serial ~= tick_serial then return end
+  if serial ~= (wezterm.GLOBAL.bg_tick_serial or 0) then return end
 
   local next_delay = 1.0
   local gui = wezterm.gui
@@ -166,23 +170,43 @@ local function global_tick(serial)
     end
   end
 
-  local active_serial = tick_serial
+  local active_serial = wezterm.GLOBAL.bg_tick_serial or 0
   wezterm.time.call_after(next_delay, function()
     global_tick(active_serial)
   end)
 end
 
-if wezterm.gui then
-  local start_serial = tick_serial
+local function ensure_global_ticker()
+  if not wezterm.gui then return end
+  if wezterm.GLOBAL.bg_ticker_gen == MORPH_GEN then return end
+  wezterm.GLOBAL.bg_ticker_gen = MORPH_GEN
+  local serial = (wezterm.GLOBAL.bg_tick_serial or 0) + 1
+  wezterm.GLOBAL.bg_tick_serial = serial
   wezterm.time.call_after(0.25, function()
-    global_tick(start_serial)
+    global_tick(serial)
   end)
 end
+
+if wezterm.gui then
+  ensure_global_ticker()
+end
+
+wezterm.on('update-status', function(window, pane)
+  ensure_global_ticker()
+end)
+
+wezterm.on('window-config-reloaded', function(window, pane)
+  ensure_global_ticker()
+end)
+
+wezterm.on('window-focus-changed', function(window, pane)
+  ensure_global_ticker()
+end)
 
 local function start_manual_morph(window)
   local ok, win_id = pcall(function() return window:window_id() end)
   if not ok or not win_id then return end
-  local state = get_state(win_id)
+  local state = read_state(win_id)
   local cur
   if state.manual_step ~= nil then
     local p = math.min(1.0, state.manual_step / state.manual_total)
@@ -195,12 +219,14 @@ local function start_manual_morph(window)
   state.manual_to = (cur >= 0.5) and 0.0 or 1.0
   state.manual_step = 0
   state.manual_total = 16
+  write_state(win_id, state)
 
-  tick_serial = tick_serial + 1
-  local active_serial = tick_serial
+  wezterm.GLOBAL.bg_ticker_gen = MORPH_GEN
+  local serial = (wezterm.GLOBAL.bg_tick_serial or 0) + 1
+  wezterm.GLOBAL.bg_tick_serial = serial
   update_window(window, win_id, os.time())
   wezterm.time.call_after(0.25, function()
-    global_tick(active_serial)
+    global_tick(serial)
   end)
 end
 
