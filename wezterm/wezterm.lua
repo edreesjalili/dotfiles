@@ -10,7 +10,7 @@ config.max_fps = 60
 config.color_scheme = 'Catppuccin Mocha'
 config.font = wezterm.font('JetBrainsMono NF')
 config.font_size = 11.0
-config.line_height = 1.25
+config.line_height = 0.90
 config.default_cursor_style = 'SteadyBar'
 
 -- Integrated Top Bar + Windows 11 Acrylic Backdrop
@@ -21,8 +21,8 @@ config.initial_rows = 30
 config.window_background_opacity = 0.75
 config.win32_system_backdrop = 'Acrylic'
 config.window_padding = {
-  left = 22,
-  right = 22,
+  left = 20,
+  right = 20,
   top = 14,
   bottom = 18,
 }
