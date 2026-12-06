@@ -53,6 +53,7 @@ config.use_fancy_tab_bar = false
 config.hide_tab_bar_if_only_one_tab = false
 config.tab_bar_at_bottom = false
 config.show_new_tab_button_in_tab_bar = false
+config.tab_max_width = 28
 config.colors = {
   tab_bar = {
     background = '#181825',
@@ -111,7 +112,7 @@ wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
   if base:lower() == 'pwsh.exe' or base:lower() == 'powershell.exe' then
     title = ' PowerShell'
   end
-  if #title > max_width - 6 then
+  if wezterm.column_width(title) > max_width - 6 then
     title = wezterm.truncate_right(title, max_width - 6)
   end
 

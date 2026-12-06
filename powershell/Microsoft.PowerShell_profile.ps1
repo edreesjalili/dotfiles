@@ -3,7 +3,12 @@
 # 1. Startup Banner (only in interactive terminal sessions)
 if (-not [Console]::IsOutputRedirected -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
     if ($env:TERM_PROGRAM -eq 'WezTerm') {
-        fastfetch --logo-type iterm
+        $wezLogo = Join-Path $HOME '.config\terminal-assets\fastfetch-lofi-wez.png'
+        if (Test-Path $wezLogo) {
+            fastfetch --logo-type iterm --logo ($wezLogo.Replace('\', '/'))
+        } else {
+            fastfetch --logo-type iterm
+        }
     } else {
         fastfetch
     }
