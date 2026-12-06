@@ -108,6 +108,13 @@ function Sync-WindowsTerminalBackground {
 }
 
 function bg-toggle {
+    if ($env:TERM_PROGRAM -eq 'WezTerm') {
+        $stamp = [DateTimeOffset]::Now.ToUnixTimeMilliseconds().ToString()
+        $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($stamp))
+        [Console]::Write("$([char]27)]1337;SetUserVar=BG_TOGGLE=$b64$([char]7)")
+        Write-Host "Morphing WezTerm background..." -ForegroundColor Cyan
+        return
+    }
     $wtPath = Get-WindowsTerminalSettingsPath
     if (-not $wtPath) {
         Write-Warning "Windows Terminal settings.json not found."

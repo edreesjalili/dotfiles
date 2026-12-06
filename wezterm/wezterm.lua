@@ -131,6 +131,28 @@ wezterm.on('update-status', function(window, pane)
   apply_blend(window, state, blend)
 end)
 
+local function start_manual_morph(window)
+  local state = get_state(window:window_id())
+  local cur
+  if state.manual_step ~= nil then
+    local p = math.min(1.0, state.manual_step / state.manual_total)
+    local u = 0.5 - 0.5 * math.cos(math.pi * p)
+    cur = state.manual_from + (state.manual_to - state.manual_from) * u
+  else
+    cur = scheduled_blend(os.time(), state.phase_offset)
+  end
+  state.manual_from = cur
+  state.manual_to = (cur >= 0.5) and 0.0 or 1.0
+  state.manual_step = 0
+  state.manual_total = 16
+end
+
+wezterm.on('user-var-changed', function(window, pane, name, value)
+  if name == 'BG_TOGGLE' then
+    start_manual_morph(window)
+  end
+end)
+
 -- Frosted Dark Translucent Title/Tab Bar (matches Windows Terminal)
 config.use_fancy_tab_bar = true
 config.hide_tab_bar_if_only_one_tab = false
@@ -190,19 +212,7 @@ config.keys = {
     key = 'b',
     mods = 'CTRL|SHIFT',
     action = wezterm.action_callback(function(window, pane)
-      local state = get_state(window:window_id())
-      local cur
-      if state.manual_step ~= nil then
-        local p = math.min(1.0, state.manual_step / state.manual_total)
-        local u = 0.5 - 0.5 * math.cos(math.pi * p)
-        cur = state.manual_from + (state.manual_to - state.manual_from) * u
-      else
-        cur = scheduled_blend(os.time(), state.phase_offset)
-      end
-      state.manual_from = cur
-      state.manual_to = (cur >= 0.5) and 0.0 or 1.0
-      state.manual_step = 0
-      state.manual_total = 16
+      start_manual_morph(window)
     end),
   },
 }
