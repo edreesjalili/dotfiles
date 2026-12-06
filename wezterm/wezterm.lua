@@ -36,7 +36,7 @@ config.background = {
     opacity = 0.72,
   },
   {
-    source = { File = wezterm.home_dir .. '/.config/terminal-assets/cozy-mocha-bg.gif' },
+    source = { File = wezterm.home_dir .. '/.config/terminal-assets/cozy-mocha-impasto.gif' },
     width = 'Cover',
     height = 'Cover',
     opacity = 0.62,

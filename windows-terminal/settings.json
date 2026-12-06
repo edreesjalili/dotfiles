@@ -72,7 +72,7 @@
     {
         "defaults": 
         {
-            "backgroundImage": "{{USERPROFILE_ESC}}\\.config\\terminal-assets\\cozy-mocha-bg.gif",
+            "backgroundImage": "{{USERPROFILE_ESC}}\\.config\\terminal-assets\\cozy-mocha-impasto.gif",
             "backgroundImageOpacity": 0.32,
             "backgroundImageStretchMode": "uniformToFill",
             "colorScheme": "Catppuccin Mocha",
