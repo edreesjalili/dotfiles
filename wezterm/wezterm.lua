@@ -16,6 +16,8 @@ config.default_cursor_style = 'SteadyBar'
 -- Integrated Top Bar + Windows 11 Acrylic Backdrop
 config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
 config.integrated_title_button_style = 'Windows'
+config.initial_cols = 120
+config.initial_rows = 30
 config.window_background_opacity = 0.75
 config.win32_system_backdrop = 'Acrylic'
 config.window_padding = {
@@ -57,6 +59,39 @@ config.colors = {
   },
 }
 
+config.tab_bar_style = {
+  window_hide = wezterm.format({
+    { Background = { Color = '#181825' } },
+    { Foreground = { Color = '#a6adc8' } },
+    { Text = ' ─ ' },
+  }),
+  window_hide_hover = wezterm.format({
+    { Background = { Color = '#313244' } },
+    { Foreground = { Color = '#cdd6f4' } },
+    { Text = ' ─ ' },
+  }),
+  window_maximize = wezterm.format({
+    { Background = { Color = '#181825' } },
+    { Foreground = { Color = '#a6adc8' } },
+    { Text = ' □ ' },
+  }),
+  window_maximize_hover = wezterm.format({
+    { Background = { Color = '#313244' } },
+    { Foreground = { Color = '#cdd6f4' } },
+    { Text = ' □ ' },
+  }),
+  window_close = wezterm.format({
+    { Background = { Color = '#181825' } },
+    { Foreground = { Color = '#a6adc8' } },
+    { Text = ' × ' },
+  }),
+  window_close_hover = wezterm.format({
+    { Background = { Color = '#f38ba8' } },
+    { Foreground = { Color = '#11111b' } },
+    { Text = ' × ' },
+  }),
+}
+
 local SOLID_LEFT_ROUND = utf8.char(0xe0b6)
 local SOLID_RIGHT_ROUND = utf8.char(0xe0b4)
 
@@ -72,6 +107,10 @@ wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
   end
 
   local title = tab.active_pane.title
+  local base = title:match('[^\\/]+$') or title
+  if base:lower() == 'pwsh.exe' or base:lower() == 'powershell.exe' then
+    title = ' PowerShell'
+  end
   if #title > max_width - 6 then
     title = wezterm.truncate_right(title, max_width - 6)
   end

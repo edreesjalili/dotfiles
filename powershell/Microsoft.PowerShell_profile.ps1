@@ -2,7 +2,11 @@
 
 # 1. Startup Banner (only in interactive terminal sessions)
 if (-not [Console]::IsOutputRedirected -and (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
-    fastfetch
+    if ($env:TERM_PROGRAM -eq 'WezTerm') {
+        fastfetch --logo-type iterm
+    } else {
+        fastfetch
+    }
 }
 
 # 2. Oh My Posh Prompt (Catppuccin Mocha easy-term)
