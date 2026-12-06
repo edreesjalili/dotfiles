@@ -1,11 +1,10 @@
-local wezterm = require 'wezterm'
+﻿local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
 
 -- Shell & Startup
 config.default_prog = { 'pwsh.exe', '-NoLogo' }
 config.default_cwd = wezterm.home_dir
 config.max_fps = 60
-config.status_update_interval = 250
 
 -- Typography & Palette
 config.color_scheme = 'Catppuccin Mocha'
@@ -88,10 +87,12 @@ local function scheduled_blend(now, offset)
 end
 
 local win_state = {}
+local MORPH_GEN = (wezterm.GLOBAL.bg_morph_gen or 0) + 1
+wezterm.GLOBAL.bg_morph_gen = MORPH_GEN
 
 local function get_state(win_id)
   if not win_state[win_id] then
-    win_state[win_id] = { phase_offset = 0, last_q = nil }
+    win_state[win_id] = { phase_offset = 0, last_q = nil, timer_serial = 0 }
   end
   return win_state[win_id]
 end
@@ -102,16 +103,24 @@ local function apply_blend(window, state, blend)
     state.last_q = q
     local overrides = window:get_config_overrides() or {}
     overrides.background = build_background(q / 100.0)
+    overrides.window_background_opacity = 0.75 + ((q % 2) * 0.0001)
     window:set_config_overrides(overrides)
   end
 end
 
 config.background = build_background(scheduled_blend(os.time(), 0))
 
-wezterm.on('update-status', function(window, pane)
-  local state = get_state(window:window_id())
+local function tick(window, serial)
+  if wezterm.GLOBAL.bg_morph_gen ~= MORPH_GEN then return end
+  local ok, win_id = pcall(function() return window:window_id() end)
+  if not ok or not win_id then return end
+
+  local state = get_state(win_id)
+  if state.timer_serial ~= serial then return end
+
   local now = os.time()
   local blend
+  local delay = 1.0
 
   if state.manual_step ~= nil then
     state.manual_step = state.manual_step + 1
@@ -123,12 +132,40 @@ wezterm.on('update-status', function(window, pane)
       state.manual_step = nil
       local target_cycle = (blend >= 0.5) and PHASE_SECONDS or 0
       state.phase_offset = (target_cycle - (now % (PHASE_SECONDS * 2))) % (PHASE_SECONDS * 2)
+      delay = 1.0
+    else
+      delay = 0.25
     end
   else
     blend = scheduled_blend(now, state.phase_offset)
+    local cycle = (now + state.phase_offset) % (PHASE_SECONDS * 2)
+    if (cycle >= HOLD_SECONDS and cycle < PHASE_SECONDS) or (cycle >= PHASE_SECONDS + HOLD_SECONDS) then
+      delay = 0.5
+    else
+      delay = 1.0
+    end
   end
 
   apply_blend(window, state, blend)
+  wezterm.time.call_after(delay, function() tick(window, serial) end)
+end
+
+local function ensure_ticker(window)
+  local ok, win_id = pcall(function() return window:window_id() end)
+  if not ok or not win_id then return end
+  local state = get_state(win_id)
+  if state.ticker_gen == MORPH_GEN then return end
+  state.ticker_gen = MORPH_GEN
+  state.timer_serial = (state.timer_serial or 0) + 1
+  tick(window, state.timer_serial)
+end
+
+wezterm.on('window-config-reloaded', function(window, pane)
+  ensure_ticker(window)
+end)
+
+wezterm.on('window-focus-changed', function(window, pane)
+  ensure_ticker(window)
 end)
 
 local function start_manual_morph(window)
@@ -145,6 +182,9 @@ local function start_manual_morph(window)
   state.manual_to = (cur >= 0.5) and 0.0 or 1.0
   state.manual_step = 0
   state.manual_total = 16
+  state.ticker_gen = MORPH_GEN
+  state.timer_serial = (state.timer_serial or 0) + 1
+  tick(window, state.timer_serial)
 end
 
 wezterm.on('user-var-changed', function(window, pane, name, value)
@@ -196,7 +236,7 @@ wezterm.on('format-tab-title', function(tab, tabs, panes, cfg, hover, max_width)
   local title = tab.active_pane.title
   local base = title:match('[^\\/]+$') or title
   if base:lower() == 'pwsh.exe' or base:lower() == 'powershell.exe' then
-    title = ' PowerShell'
+    title = 'îšƒ PowerShell'
   end
   return ' ' .. title .. ' '
 end)
