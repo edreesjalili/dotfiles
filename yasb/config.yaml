@@ -169,10 +169,10 @@ widgets:
       tooltip: true
       icons:
         muted: "\ue74f"
-        10: "\ue992"
-        30: "\ue993"
-        60: "\ue994"
-        100: "\ue995"
+        "10": "\ue992"
+        "30": "\ue993"
+        "60": "\ue994"
+        "100": "\ue995"
       callbacks:
         on_left: "toggle_volume_menu"
         on_right: "toggle_mute"
