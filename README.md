@@ -2,6 +2,8 @@
 
 A cozy/lofi **Catppuccin Mocha** workstation setup for Windows 11 across **Windows Terminal**, **WezTerm**, **PowerShell 7**, **Spotify**, terminal TUIs, and desktop bars.
 
+> Looking for shortcuts and day-to-day workflows? See **[CHEATSHEET.md](CHEATSHEET.md)** for a full tips & keybindings reference.
+
 ## What's Included
 
 - **Windows Terminal** (`windows-terminal/settings.json`): Catppuccin Mocha color scheme & window theme, Acrylic blur, `JetBrainsMono NF` (`cellHeight: 1.25`), animated rainy-window lofi background (`cozy-mocha-bg.gif` / `cozy-mocha-impasto.gif`), and a warm-bloom HLSL shader (`assets/cozy-glow.hlsl`, toggleable with `Ctrl+Shift+F10`).
