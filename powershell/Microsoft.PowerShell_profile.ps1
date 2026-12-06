@@ -74,6 +74,55 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function lt { eza --tree --level=2 --icons --git @args }
 }
 
-# 8. Handy Quality-of-Life Helpers
+# 8. Windows Terminal 10-Minute Background Sync & Manual Toggle
+function Get-WindowsTerminalSettingsPath {
+    $candidates = @(
+        (Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal*\LocalState\settings.json" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName),
+        (Join-Path $env:LOCALAPPDATA "Microsoft\Windows Terminal\settings.json")
+    ) | Where-Object { $_ -and (Test-Path $_) }
+    return ($candidates | Select-Object -First 1)
+}
+
+function Set-WindowsTerminalBackground {
+    param(
+        [Parameter(Mandatory)]
+        [ValidateSet('cozy-mocha-bg.gif', 'cozy-mocha-impasto.gif')]
+        [string]$FileName
+    )
+    $wtPath = Get-WindowsTerminalSettingsPath
+    if (-not $wtPath) { return $false }
+    $raw = Get-Content -Path $wtPath -Raw
+    if ($raw -match [regex]::Escape($FileName)) { return $false }
+    $updated = [regex]::Replace($raw, 'cozy-mocha-(?:bg|impasto)\.gif', $FileName)
+    if ($updated -ne $raw) {
+        Set-Content -Path $wtPath -Value $updated -Encoding UTF8 -NoNewline
+        return $true
+    }
+    return $false
+}
+
+function Sync-WindowsTerminalBackground {
+    $slot = [int][Math]::Floor([DateTimeOffset]::Now.ToUnixTimeSeconds() / 600) % 2
+    $target = if ($slot -eq 0) { 'cozy-mocha-bg.gif' } else { 'cozy-mocha-impasto.gif' }
+    Set-WindowsTerminalBackground -FileName $target | Out-Null
+}
+
+function bg-toggle {
+    $wtPath = Get-WindowsTerminalSettingsPath
+    if (-not $wtPath) {
+        Write-Warning "Windows Terminal settings.json not found."
+        return
+    }
+    $raw = Get-Content -Path $wtPath -Raw
+    $next = if ($raw -match 'cozy-mocha-impasto\.gif') { 'cozy-mocha-bg.gif' } else { 'cozy-mocha-impasto.gif' }
+    Set-WindowsTerminalBackground -FileName $next | Out-Null
+    Write-Host "Windows Terminal background -> $next" -ForegroundColor Cyan
+}
+
+if (-not [Console]::IsOutputRedirected -and $env:WT_SESSION) {
+    Sync-WindowsTerminalBackground
+}
+
+# 9. Handy Quality-of-Life Helpers
 function reload { . $PROFILE }
 Set-Alias -Name which -Value Get-Command -Option AllScope
