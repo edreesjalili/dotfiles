@@ -5,6 +5,7 @@
     "source": "{{USERPROFILE_FWD}}/.config/terminal-assets/fastfetch-lofi.png",
     "width": 26,
     "height": 13,
+    "preserveAspectRatio": true,
     "padding": {
       "top": 1,
       "left": 2,
