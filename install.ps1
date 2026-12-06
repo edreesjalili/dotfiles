@@ -1,0 +1,119 @@
+param(
+    [switch]$InstallPackages
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+function Copy-WithBackup {
+    param(
+        [Parameter(Mandatory)] [string]$Source,
+        [Parameter(Mandatory)] [string]$Destination
+    )
+    $destDir = Split-Path -Parent $Destination
+    if (-not (Test-Path $destDir)) {
+        New-Item -ItemType Directory -Path $destDir -Force | Out-Null
+    }
+    if (Test-Path $Destination) {
+        Copy-Item -Path $Destination -Destination "$Destination.bak" -Force
+    }
+    Copy-Item -Path $Source -Destination $Destination -Force
+}
+
+if ($InstallPackages) {
+    Write-Host "Installing packages via winget..." -ForegroundColor Cyan
+    $wingetIds = @(
+        @{ Id = "Microsoft.PowerShell"; Extra = @() },
+        @{ Id = "JanDeDobbeleer.OhMyPosh"; Extra = @() },
+        @{ Id = "Fastfetch-cli.Fastfetch"; Extra = @() },
+        @{ Id = "junegunn.fzf"; Extra = @("--scope", "user") },
+        @{ Id = "ajeetdsouza.zoxide"; Extra = @() },
+        @{ Id = "sharkdp.bat"; Extra = @() },
+        @{ Id = "eza-community.eza"; Extra = @() },
+        @{ Id = "wez.wezterm"; Extra = @() }
+    )
+    foreach ($pkg in $wingetIds) {
+        winget install --id $pkg.Id @($pkg.Extra) --accept-source-agreements --accept-package-agreements --silent
+    }
+
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+
+    if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
+        oh-my-posh font install JetBrainsMono
+    }
+
+    if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+        pwsh -NoProfile -Command {
+            Install-Module -Name Terminal-Icons -Repository PSGallery -Force -Scope CurrentUser
+            Install-Module -Name PSReadLine -Repository PSGallery -Force -Scope CurrentUser -AllowClobber
+            Install-Module -Name PSFzf -Repository PSGallery -Force -Scope CurrentUser
+        }
+    }
+}
+
+Write-Host "Restoring assets and configs..." -ForegroundColor Cyan
+
+# 1. Terminal assets (shader, PNGs, animated GIF)
+$assetsDest = Join-Path $HOME ".config\terminal-assets"
+New-Item -ItemType Directory -Path $assetsDest -Force | Out-Null
+Copy-Item -Path (Join-Path $RepoRoot "assets\*") -Destination $assetsDest -Force
+
+# 2. WezTerm
+$wezDest = Join-Path $HOME ".config\wezterm\wezterm.lua"
+Copy-WithBackup -Source (Join-Path $RepoRoot "wezterm\wezterm.lua") -Destination $wezDest
+
+# 3. Oh My Posh theme
+$ompDest = Join-Path $HOME ".config\oh-my-posh\easy-term-mocha.omp.json"
+Copy-WithBackup -Source (Join-Path $RepoRoot "oh-my-posh\easy-term-mocha.omp.json") -Destination $ompDest
+
+# 4. Fastfetch config (expand user profile forward-slash token)
+$ffDest = Join-Path $HOME ".config\fastfetch\config.jsonc"
+$ffDir = Split-Path -Parent $ffDest
+if (-not (Test-Path $ffDir)) { New-Item -ItemType Directory -Path $ffDir -Force | Out-Null }
+if (Test-Path $ffDest) { Copy-Item -Path $ffDest -Destination "$ffDest.bak" -Force }
+$userFwd = $HOME.Replace('\', '/')
+$ffContent = (Get-Content (Join-Path $RepoRoot "fastfetch\config.jsonc") -Raw).Replace("{{USERPROFILE_FWD}}", $userFwd)
+Set-Content -Path $ffDest -Value $ffContent -Encoding UTF8 -NoNewline
+
+# 5. PowerShell 7 profile
+$psDest = Join-Path $HOME "Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
+Copy-WithBackup -Source (Join-Path $RepoRoot "powershell\Microsoft.PowerShell_profile.ps1") -Destination $psDest
+
+# 6. bat config & Catppuccin Mocha theme
+$batDir = $null
+if (Get-Command bat -ErrorAction SilentlyContinue) {
+    $batDir = (bat --config-dir).Trim()
+}
+if (-not $batDir) {
+    $batDir = Join-Path $env:APPDATA "bat"
+}
+Copy-WithBackup -Source (Join-Path $RepoRoot "bat\config") -Destination (Join-Path $batDir "config")
+Copy-WithBackup -Source (Join-Path $RepoRoot "bat\themes\Catppuccin Mocha.tmTheme") -Destination (Join-Path $batDir "themes\Catppuccin Mocha.tmTheme")
+if (Get-Command bat -ErrorAction SilentlyContinue) {
+    bat cache --build
+}
+
+# 7. Windows Terminal settings.json (expand user profile escaped-backslash token)
+$wtCandidates = @(
+    (Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal*\LocalState\settings.json" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName),
+    (Join-Path $env:LOCALAPPDATA "Microsoft\Windows Terminal\settings.json")
+) | Where-Object { $_ }
+$wtDest = $wtCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $wtDest) {
+    $wtPkgDir = Get-ChildItem "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal*" -Directory -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+    if ($wtPkgDir) {
+        $wtDest = Join-Path $wtPkgDir "LocalState\settings.json"
+    }
+}
+if ($wtDest) {
+    $wtDir = Split-Path -Parent $wtDest
+    if (-not (Test-Path $wtDir)) { New-Item -ItemType Directory -Path $wtDir -Force | Out-Null }
+    if (Test-Path $wtDest) { Copy-Item -Path $wtDest -Destination "$wtDest.bak" -Force }
+    $userEsc = $env:USERPROFILE.Replace('\', '\\')
+    $wtContent = (Get-Content (Join-Path $RepoRoot "windows-terminal\settings.json") -Raw).Replace("{{USERPROFILE_ESC}}", $userEsc)
+    Set-Content -Path $wtDest -Value $wtContent -Encoding UTF8 -NoNewline
+} else {
+    Write-Warning "Windows Terminal directory not found; skipped settings.json."
+}
+
+Write-Host "Dotfiles restored cleanly!" -ForegroundColor Green
