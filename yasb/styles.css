@@ -49,6 +49,39 @@
     border: none;
 }
 
+/* GlazeWM Workspaces */
+.glazewm-workspaces {
+    background-color: rgba(49, 50, 68, 0.82);
+    border: 1px solid rgba(203, 166, 247, 0.22);
+    padding: 0 4px;
+}
+
+.glazewm-workspaces .ws-btn {
+    color: var(--ctp-subtext0);
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin: 2px 1px;
+    font-weight: 600;
+}
+
+.glazewm-workspaces .ws-btn:hover {
+    color: var(--ctp-text);
+    background-color: rgba(69, 71, 90, 0.70);
+}
+
+.glazewm-workspaces .ws-btn.populated {
+    color: var(--ctp-text);
+}
+
+.glazewm-workspaces .ws-btn.active_populated,
+.glazewm-workspaces .ws-btn.active_empty {
+    color: #11111b;
+    background-color: var(--ctp-mauve);
+    font-weight: 700;
+}
+
 .active-window-widget .label {
     color: var(--ctp-subtext0);
     font-weight: 600;

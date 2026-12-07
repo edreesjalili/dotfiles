@@ -32,6 +32,7 @@ bars:
       right: 0
     widgets:
       left:
+        - "glazewm_workspaces"
         - "active_window"
         - "media"
       center:
@@ -44,6 +45,16 @@ bars:
         - "power_menu"
 
 widgets:
+  glazewm_workspaces:
+    type: "yasb.glazewm.workspaces.GlazewmWorkspacesWidget"
+    options:
+      offline_label: "WM Off"
+      hide_empty_workspaces: true
+      hide_if_offline: true
+      enable_scroll_switching: true
+      btn_shadow:
+        enabled: false
+
   active_window:
     type: "yasb.active_window.ActiveWindowWidget"
     options:

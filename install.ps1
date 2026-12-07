@@ -39,7 +39,8 @@ if ($InstallPackages) {
         @{ Id = "sharkdp.fd"; Extra = @() },
         @{ Id = "Spicetify.Spicetify"; Extra = @() },
         @{ Id = "9PF4KZ2VN4W9"; Extra = @("--source", "msstore") },
-        @{ Id = "AmN.yasb"; Extra = @() }
+        @{ Id = "AmN.yasb"; Extra = @() },
+        @{ Id = "glzr-io.glazewm"; Extra = @() }
     )
     foreach ($pkg in $wingetIds) {
         winget install --id $pkg.Id @($pkg.Extra) --accept-source-agreements --accept-package-agreements --silent
@@ -164,5 +165,8 @@ Copy-WithBackup -Source (Join-Path $RepoRoot "spotify-player\theme.toml") -Desti
 # 13. YASB (Catppuccin Mocha top status bar)
 Copy-WithBackup -Source (Join-Path $RepoRoot "yasb\config.yaml") -Destination (Join-Path $HOME ".config\yasb\config.yaml")
 Copy-WithBackup -Source (Join-Path $RepoRoot "yasb\styles.css") -Destination (Join-Path $HOME ".config\yasb\styles.css")
+
+# 14. GlazeWM (tiling window manager)
+Copy-WithBackup -Source (Join-Path $RepoRoot "glazewm\config.yaml") -Destination (Join-Path $HOME ".glzr\glazewm\config.yaml")
 
 Write-Host "Dotfiles restored cleanly!" -ForegroundColor Green
